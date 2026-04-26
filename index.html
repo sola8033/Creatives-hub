@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Creatives Hub — Early Access</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080809;
+      --accent: #FF5C28;
+      --accent-glow: rgba(255,92,40,0.18);
+      --text: #f5f5f0;
+      --muted: #606068;
+      --surface: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --radius: 14px;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+    }
+
+    /* ── STAR CANVAS ── */
+    #stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── PAGES ── */
+    .page {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      z-index: 1;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .page.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(30px);
+    }
+
+    /* ── LANDING PAGE ── */
+    #landing { text-align: center; }
+
+    .logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 44px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.05s ease forwards;
+    }
+
+    .logo-creatives {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px, 8vw, 64px);
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #E8A020;
+      line-height: 1;
+    }
+
+    .logo-hub-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1;
+    }
+
+    .logo-flame {
+      font-size: clamp(32px, 7vw, 56px);
+    }
+
+    .logo-hub {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px, 8vw, 64px);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .logo-tagline {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 10px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.2s ease forwards;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(20px, 3.5vw, 36px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.35s ease forwards;
+    }
+
+    h1 .dim { color: rgba(245,245,240,0.3); }
+
+    .sub {
+      font-size: clamp(15px, 2vw, 17px);
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 380px;
+      line-height: 1.65;
+      margin: 0 auto 44px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.5s ease forwards;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 100px;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 16px 36px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.65s ease forwards;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(255,92,40,0.35);
+    }
+
+    .cta-btn svg { transition: transform 0.2s; }
+    .cta-btn:hover svg { transform: translateX(3px); }
+
+    .footnote {
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeUp 0.7s 0.8s ease forwards;
+    }
+
+    /* ── FORM PAGE ── */
+    #formPage {
+      overflow-y: auto;
+      align-items: center;
+    }
+
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 500px;
+      padding: 48px 44px;
+      backdrop-filter: blur(12px);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 28px;
+      padding: 0;
+      transition: color 0.2s;
+    }
+
+    .back-btn:hover { color: var(--text); }
+
+    .form-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .form-logo span { color: var(--accent); }
+
+    .form-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .form-sub {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--muted);
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .divider { height: 1px; background: var(--border); margin-bottom: 28px; }
+
+    .field { margin-bottom: 20px; }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    input[type="email"] {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 13px 16px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    input::placeholder { color: #3a3a40; }
+
+    .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-group input { display: none; }
+
+    .pill-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s;
+      margin: 0;
+    }
+
+    .pill-group input:checked + label {
+      background: var(--accent-glow);
+      border-color: rgba(255,92,40,0.4);
+      color: var(--accent);
+    }
+
+    .pill-group label:hover { border-color: rgba(255,92,40,0.3); color: var(--text); }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 16px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.15s, opacity 0.15s, box-shadow 0.2s;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(255,92,40,0.3);
+    }
+
+    .submit-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .status {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .status.success {
+      display: block;
+      background: rgba(255,92,40,0.08);
+      border: 1px solid rgba(255,92,40,0.25);
+      color: var(--accent);
+    }
+
+    .status.error {
+      display: block;
+      background: rgba(255,80,80,0.08);
+      border: 1px solid rgba(255,80,80,0.2);
+      color: #ff7070;
+    }
+
+    .privacy {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 18px;
+    }
+
+    /* ── SUCCESS OVERLAY ── */
+    #successPage {
+      text-align: center;
+    }
+
+    .success-icon {
+      width: 64px; height: 64px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(255,92,40,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 28px;
+    }
+
+    #successPage h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    #successPage p {
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 300;
+      line-height: 1.7;
+      max-width: 340px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 540px) {
+      .form-card { padding: 32px 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<!-- ── PAGE 1: LANDING ── -->
+<div class="page" id="landing">
+  <div class="logo">
+    <div class="logo-creatives">Creatives</div>
+    <div class="logo-hub-row">
+      <span class="logo-flame">🔥</span>
+      <span class="logo-hub">Hub</span>
+    </div>
+    <div class="logo-tagline">Empowering Black Creatives</div>
+  </div>
+  <p class="eyebrow">Early Access</p>
+  <h1>Built for<br/><span class="dim">the ones who</span><br/>create.</h1>
+  <p class="sub">We're opening the doors to a select group of first users. Be early. Leave your mark.</p>
+  <button class="cta-btn" onclick="showForm()">
+    Get Early Access
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <p class="footnote">First in. First to shape it.</p>
+</div>
+
+<!-- ── PAGE 2: FORM ── -->
+<div class="page hidden" id="formPage">
+  <div class="form-card">
+    <button class="back-btn" onclick="showLanding()">
+      ← Back
+    </button>
+    <div class="form-logo">
+      <span style="color:#E8A020;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;letter-spacing:0.08em;text-transform:uppercase;">Creatives</span>
+      <span style="margin-left:4px;">🔥</span>
+      <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:15px;letter-spacing:0.08em;text-transform:uppercase;">Hub</span>
+    </div>
+    <h2 class="form-title">Claim your spot</h2>
+    <p class="form-sub">A few quick details and you're in.</p>
+    <div class="divider"></div>
+
+    <form id="signupForm">
+      <div class="field">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" placeholder="Jane Smith" required/>
+      </div>
+
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required/>
+      </div>
+
+      <div class="field">
+        <label>Your Device</label>
+        <div class="pill-group">
+          <input type="radio" id="ios" name="device" value="iOS" required/>
+          <label for="ios">🍎 iOS</label>
+          <input type="radio" id="android" name="device" value="Android"/>
+          <label for="android">🤖 Android</label>
+          <input type="radio" id="both" name="device" value="Both"/>
+          <label for="both">Both</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Open to a 10-min feedback call if needed?</label>
+        <div class="pill-group">
+          <input type="radio" id="callYes" name="feedbackCall" value="Yes" required/>
+          <label for="callYes">✅ Yes</label>
+          <input type="radio" id="callMaybe" name="feedbackCall" value="Maybe"/>
+          <label for="callMaybe">🤔 Maybe</label>
+          <input type="radio" id="callNo" name="feedbackCall" value="No"/>
+          <label for="callNo">❌ No</label>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Count me in →</button>
+      <div class="status" id="statusMsg"></div>
+    </form>
+
+    <p class="privacy">Your details are only used for the Creatives Hub beta programme.</p>
+  </div>
+</div>
+
+<!-- ── PAGE 3: SUCCESS ── -->
+<div class="page hidden" id="successPage">
+  <div class="success-icon">🎉</div>
+  <h2>You're on the list.</h2>
+  <p>Check your inbox — we've sent you a confirmation. We'll be in touch soon with everything you need to get started on Creatives Hub.</p>
+</div>
+
+<script>
+  // ── STARS ──
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = Array.from({ length: 160 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.2 + 0.2,
+      a: Math.random(),
+      speed: Math.random() * 0.003 + 0.001,
+      phase: Math.random() * Math.PI * 2
+    }));
+  }
+
+  function drawStars(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      const alpha = 0.2 + 0.5 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+
+  resize();
+  initStars();
+  requestAnimationFrame(drawStars);
+  window.addEventListener('resize', () => { resize(); initStars(); });
+
+  // ── PAGE TRANSITIONS ──
+  function showForm() {
+    document.getElementById('landing').classList.add('hidden');
+    document.getElementById('formPage').classList.remove('hidden');
+  }
+
+  function showLanding() {
+    document.getElementById('formPage').classList.add('hidden');
+    document.getElementById('landing').classList.remove('hidden');
+  }
+
+  function showSuccess() {
+    document.getElementById('formPage').classList.add('hidden');
+    document.getElementById('successPage').classList.remove('hidden');
+  }
+
+  // ── FORM SUBMIT ──
+  // ⬇️ REPLACE THIS with your Google Apps Script Web App URL
+  const APPS_SCRIPT_URL = 'YOUR_APPS_SCRIPT_URL_HERE';
+
+  const form = document.getElementById('signupForm');
+  const btn  = document.getElementById('submitBtn');
+  const msg  = document.getElementById('statusMsg');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.className = 'status';
+    msg.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    const data = {
+      name:         form.name.value.trim(),
+      email:        form.email.value.trim(),
+      device:       form.device.value,
+      feedbackCall: form.feedbackCall.value,
+      timestamp:    new Date().toISOString()
+    };
+
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      showSuccess();
+    } catch (err) {
+      msg.className = 'status error';
+      msg.textContent = 'Something went wrong. Please try again.';
+      btn.disabled = false;
+      btn.textContent = 'Count me in →';
+    }
+  });
+</script>
+</body>
+</html>
